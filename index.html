@@ -3,20 +3,20 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta id="theme-color-meta" name="theme-color" content="#ffffff" />
   <title>BiteBudget</title>
   <link rel="icon" type="image/png" href="assets/logo.png" />
   <link rel="apple-touch-icon" href="assets/logo.png" />
 
-  <!-- 防止深色模式載入時閃白畫面 (FOUC) -->
+  <!-- 防止深色模式載入時閃白畫面 (FOUC) 並同步 iOS Safari 狀態列顏色 -->
   <script>
-    if (
+    const isInitialDark =
       localStorage.getItem('bitebudget_theme') === 'dark' ||
-      (!('bitebudget_theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)
-    ) {
-      document.documentElement.classList.add('dark');
-    } else {
-      document.documentElement.classList.remove('dark');
-    }
+      (!('bitebudget_theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches);
+    document.documentElement.classList.toggle('dark', isInitialDark);
+    document
+      .getElementById('theme-color-meta')
+      ?.setAttribute('content', isInitialDark ? '#1e1f20' : '#ffffff');
   </script>
 
   <!-- Tailwind CSS CDN & 啟用 class 切換深色模式 -->

@@ -332,6 +332,11 @@ function syncThemeIcons() {
   const isDark = document.documentElement.classList.contains('dark');
   document.getElementById('icon-sun').classList.toggle('hidden', !isDark);
   document.getElementById('icon-moon').classList.toggle('hidden', isDark);
+
+  const themeMeta = document.getElementById('theme-color-meta');
+  if (themeMeta) {
+    themeMeta.setAttribute('content', isDark ? '#1e1f20' : '#ffffff');
+  }
 }
 
 function toggleTheme() {

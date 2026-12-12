@@ -129,3 +129,14 @@ html.dark .card {
 html.dark .progress-track {
   background-color: #262729;
 }
+
+/* 同步 iOS Safari 上下安全區、捲軸與回彈背景色 */
+html {
+  background-color: #fafafa;
+  color-scheme: light;
+}
+
+html.dark {
+  background-color: #000000;
+  color-scheme: dark;
+}
