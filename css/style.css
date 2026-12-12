@@ -119,3 +119,13 @@
     transform: rotate(180deg);
   }
 }
+
+/* 純黑深色模式覆寫（去除卡片與進度條的藍調） */
+html.dark .card {
+  background-color: #111112;
+  border-color: #262729;
+}
+
+html.dark .progress-track {
+  background-color: #262729;
+}

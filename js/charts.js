@@ -101,9 +101,9 @@ export function renderAnalytics({ logsByDate, goals, foodDatabase, rangeDays = 7
   document.getElementById('kpi-avg-calories').textContent = `日均 ${avgCalories} kcal`;
 
   // ---------- 2. 深淺色模式圖表配色 ----------
-  const textColor = isDark ? '#cbd5e1' : '#475569';
-  const gridColor = isDark ? 'rgba(148, 163, 184, 0.12)' : 'rgba(15, 23, 42, 0.08)';
-  const tooltipBg = isDark ? '#0f172a' : '#1e293b';
+  const textColor = isDark ? '#d4d4d8' : '#52525b';
+  const gridColor = isDark ? 'rgba(255, 255, 255, 0.08)' : 'rgba(0, 0, 0, 0.06)';
+  const tooltipBg = isDark ? '#1e1f20' : '#18181b';
 
   // 餐費柱狀圖顏色：超支顯示紅色，預算內顯示薄荷綠
   const barColors = dailySpend.map((val) =>
@@ -236,7 +236,7 @@ export function renderAnalytics({ logsByDate, goals, foodDatabase, rangeDays = 7
         {
           data: catEntries.map(([, amount]) => amount),
           backgroundColor: catEntries.map((_, i) => palette[i % palette.length]),
-          borderColor: isDark ? '#0f172a' : '#ffffff',
+          borderColor: isDark ? '#0b0b0c' : '#ffffff',
           borderWidth: 2,
           hoverOffset: 6,
         },
