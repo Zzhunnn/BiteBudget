@@ -534,11 +534,22 @@ function renderDashboard() {
 }
 
 // ---------- 剩餘額度推薦渲染 ----------
-function renderRecommendationCards(summary, items, engineNote) {
+function setRecommendNotice(message = '') {
+  const noteEl = document.getElementById('recommend-engine-note');
+  if (!noteEl) return;
+  if (message) {
+    noteEl.textContent = message;
+    noteEl.classList.remove('hidden');
+  } else {
+    noteEl.textContent = '';
+    noteEl.classList.add('hidden');
+  }
+}
+
+function renderRecommendationCards(summary, items, errorNotice = '') {
   currentRecommendations = items;
   document.getElementById('recommend-summary').textContent = summary;
-  const noteEl = document.getElementById('recommend-engine-note');
-  if (noteEl && engineNote) noteEl.textContent = engineNote;
+  setRecommendNotice(errorNotice);
 
   const listEl = document.getElementById('recommend-list');
   if (!items || items.length === 0) {
@@ -578,14 +589,10 @@ function renderRecommendationCards(summary, items, engineNote) {
     .join('');
 }
 
-function renderRuleRecommendations() {
+function renderRuleRecommendations(errorNotice = '') {
   const stats = getSummaryStats();
   const result = getRuleRecommendations(foodDatabase, stats);
-  renderRecommendationCards(
-    result.message,
-    result.items,
-    '目前引擎：規則式高 CP 值配對（即時離線運作，可點上方「✨ AI 推薦」請 Gemini 生成客製搭配）'
-  );
+  renderRecommendationCards(result.message, result.items, errorNotice);
 }
 
 async function handleAIRecommend() {
@@ -621,19 +628,11 @@ async function handleAIRecommend() {
       throw new Error('AI 未回傳推薦清單');
     }
 
-    renderRecommendationCards(
-      data.summary,
-      data.recommendations,
-      `目前引擎：Google Gemini API（${data.model || 'gemini'}）安全代理即時生成`
-    );
-    showToast('Gemini AI 高 CP 值推薦已更新');
+    renderRecommendationCards(data.summary, data.recommendations, '');
+    showToast('AI 高 CP 值推薦已更新');
   } catch (err) {
     console.warn('AI 推薦失敗，自動降級為規則引擎：', err);
-    renderRuleRecommendations();
-    const noteEl = document.getElementById('recommend-engine-note');
-    if (noteEl) {
-      noteEl.textContent = '⚠️ AI 服務暫時無法連線或限流，已自動降級為離線規則推薦（Fallback）';
-    }
+    renderRuleRecommendations('⚠️ AI 推薦暫時無法連線，已自動切換為離線規則推薦');
     showToast('AI 暫時無法連線，已自動切換規則推薦', 'warn');
   } finally {
     btn.disabled = false;
@@ -838,13 +837,12 @@ async function handleAIParse(e) {
   e.preventDefault();
   const input = document.getElementById('ai-input');
   const submitBtn = document.getElementById('ai-submit-btn');
-  const modeBadge = document.getElementById('ai-mode-badge');
   const text = input.value.trim();
   if (!text) return;
 
   submitBtn.disabled = true;
   submitBtn.textContent = '解析中...';
-  setAIFeedback('info', '正在透過 Gemini API 同步估算餐費與營養成分...');
+  setAIFeedback('info', '正在估算餐費與營養成分...');
 
   try {
     const res = await fetch('/api/parse-meal', {
@@ -856,8 +854,6 @@ async function handleAIParse(e) {
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const data = await res.json();
 
-    if (modeBadge) modeBadge.textContent = `Gemini AI (${data.model || '線上'})`;
-
     if (!Array.isArray(data.items) || data.items.length === 0) {
       setAIFeedback('warn', data.note || '無法辨識此餐點內容，請換個說法或使用手動自訂輸入。');
       return;
@@ -867,17 +863,16 @@ async function handleAIParse(e) {
     const summaryList = data.items
       .map((i) => `${i.name} ($${i.price} / 蛋白${i.protein}g / ${i.calories}kcal)`)
       .join('、');
-    setAIFeedback('success', `✨ AI 已完成記帳與營養估算（共 ${data.items.length} 筆）：${summaryList}。${data.note || ''}`);
+    setAIFeedback('success', `✨ 已完成記帳與營養估算（共 ${data.items.length} 筆）：${summaryList}。${data.note || ''}`);
     input.value = '';
   } catch (err) {
     console.warn('Gemini API 解析失敗，啟動離線備援：', err);
-    if (modeBadge) modeBadge.textContent = '離線備援模式 (Fallback)';
 
     const parsed = parseMealLocally(text);
     if (parsed.length === 0) {
       setAIFeedback(
         'warn',
-        'AI 服務暫時無法連線（或目前於本機靜態伺服器預覽），離線比對亦無符合項目，請先使用下方「手動自訂餐點」。'
+        'AI 服務暫時無法連線，離線比對亦無符合項目，請先使用下方「手動自訂餐點」。'
       );
       return;
     }
@@ -970,7 +965,7 @@ function bindEvents() {
   document.getElementById('ai-recommend-btn').addEventListener('click', handleAIRecommend);
   document.getElementById('refresh-recommend-btn').addEventListener('click', () => {
     renderRuleRecommendations();
-    showToast('已以離線規則重算推薦');
+    showToast('已以規則重算推薦');
   });
 
   document.getElementById('manual-form').addEventListener('submit', (e) => {
