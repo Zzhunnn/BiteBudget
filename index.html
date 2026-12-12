@@ -3,7 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>BiteBudget — 外食族營養與餐費預算雷達</title>
+  <title>BiteBudget</title>
+  <link rel="icon" type="image/png" href="assets/logo.png" />
+  <link rel="apple-touch-icon" href="assets/logo.png" />
 
   <!-- 防止深色模式載入時閃白畫面 (FOUC) -->
   <script>
@@ -42,318 +44,359 @@
 
 <body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 transition-colors duration-200 min-h-screen">
 
-<!-- 頂部導覽列 -->
-  <header class="sticky top-0 z-30 bg-white/85 dark:bg-slate-900/85 backdrop-blur border-b border-slate-200 dark:border-slate-800">
-    <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
-      <div class="flex items-center gap-2.5 min-w-0">
-        <div class="w-9 h-9 rounded-xl bg-emerald-500 text-white flex items-center justify-center font-bold text-lg shadow-sm shrink-0">
-          B
-        </div>
-        <div class="min-w-0">
-          <h1 class="text-lg font-bold leading-tight tracking-tight">BiteBudget</h1>
-          <p class="text-xs text-slate-500 dark:text-slate-400 truncate hidden sm:block">外食族 AI 飲食記帳 × 省錢補蛋白雷達</p>
-        </div>
-      </div>
+  <!-- 整體版面：左側固定選單 + 右側主內容區 -->
+  <div class="min-h-screen flex flex-col md:flex-row">
+    <!-- 左側選單（固定展開版） -->
+    <aside id="sidebar"
+      class="w-full md:w-72 shrink-0 bg-white dark:bg-slate-900 border-b md:border-b-0 md:border-r border-slate-200 dark:border-slate-800 md:h-screen md:sticky md:top-0 flex flex-col justify-between p-4 gap-6 z-30">
 
-      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-        <span id="current-date" class="hidden lg:inline-block text-xs font-medium px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300"></span>
-
-        <!-- 雲端同步狀態指示 -->
-        <span id="sync-status" class="hidden sm:inline-flex items-center text-[11px] font-medium px-2 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400">
-          本機暫存
-        </span>
-
-        <!-- Google 登入按鈕（未登入顯示） -->
-        <button id="auth-login-btn" type="button"
-          class="px-2.5 sm:px-3 py-1.5 text-xs sm:text-sm font-medium rounded-lg bg-slate-900 dark:bg-white text-white dark:text-slate-900 hover:opacity-90 transition">
-          Google 登入
-        </button>
-
-        <!-- 使用者資訊與登出（登入後顯示） -->
-        <div id="auth-user-area" class="hidden items-center gap-1.5 pl-1 pr-2 py-1 rounded-full border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/70">
-          <img id="user-avatar" src="" alt="使用者頭像" referrerpolicy="no-referrer"
-            class="w-6 h-6 rounded-full object-cover bg-emerald-500" />
-          <span id="user-name" class="hidden md:inline text-xs font-medium max-w-[90px] truncate"></span>
-          <button id="auth-logout-btn" type="button"
-            class="text-[11px] text-rose-500 hover:text-rose-600 dark:hover:text-rose-400 font-medium px-1">
-            登出
-          </button>
-        </div>
-
-        <button id="open-settings-btn" type="button"
-          class="px-2.5 sm:px-3 py-1.5 text-xs sm:text-sm font-medium rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
-          目標
-        </button>
-
-        <button id="theme-toggle" type="button" aria-label="切換淺色或深色模式"
-          class="p-2 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
-          <svg id="icon-sun" class="w-4 h-4 hidden text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <circle cx="12" cy="12" r="4"></circle>
-            <path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32 1.41-1.41"></path>
-          </svg>
-          <svg id="icon-moon" class="w-4 h-4 text-slate-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
-          </svg>
-        </button>
-      </div>
-    </div>
-  </header>
-
-  <main class="max-w-6xl mx-auto px-4 py-6 space-y-6">
-
-    <!-- 區塊 1：雙軌預算與營養儀表板 -->
-    <section aria-label="今日預算與營養進度">
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
-        <div class="flex flex-wrap items-center gap-2">
-          <h2 class="text-base font-bold">今日雷達總覽</h2>
-          <span id="radar-cp-badge" class="text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-amber-50 dark:bg-amber-950/70 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800">
-            今日蛋白成本：尚無紀錄
-          </span>
-        </div>
-        <p id="radar-status-text" class="text-xs sm:text-sm text-slate-600 dark:text-slate-300"></p>
-      </div>
-
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <!-- 餐費預算卡片 -->
-        <div class="card">
-          <div class="flex items-center justify-between mb-2">
-            <span class="text-sm font-medium text-slate-500 dark:text-slate-400">今日餐費預算</span>
-            <span id="budget-badge" class="status-badge">控管良好</span>
-          </div>
-          <div class="flex items-baseline gap-1.5 mb-1">
-            <span id="budget-used" class="text-2xl font-bold">$0</span>
-            <span class="text-sm text-slate-400">/ $<span id="budget-goal">300</span></span>
-          </div>
-          <p id="budget-remaining" class="text-xs text-slate-500 dark:text-slate-400 mb-3">今日剩餘 $300</p>
-          <div class="progress-track">
-            <div id="budget-bar" class="progress-fill bg-emerald-500" style="width: 0%"></div>
-          </div>
-        </div>
-
-        <!-- 蛋白質進度卡片 -->
-        <div class="card">
-          <div class="flex items-center justify-between mb-2">
-            <span class="text-sm font-medium text-slate-500 dark:text-slate-400">蛋白質攝取</span>
-            <span id="protein-badge" class="status-badge">待補充</span>
-          </div>
-          <div class="flex items-baseline gap-1.5 mb-1">
-            <span id="protein-used" class="text-2xl font-bold">0g</span>
-            <span class="text-sm text-slate-400">/ <span id="protein-goal">100</span>g</span>
-          </div>
-          <p id="protein-gap" class="text-xs text-slate-500 dark:text-slate-400 mb-3">距離目標尚缺 100g</p>
-          <div class="progress-track">
-            <div id="protein-bar" class="progress-fill bg-amber-500" style="width: 0%"></div>
-          </div>
-        </div>
-
-        <!-- 熱量進度卡片 -->
-        <div class="card">
-          <div class="flex items-center justify-between mb-2">
-            <span class="text-sm font-medium text-slate-500 dark:text-slate-400">熱量攝取</span>
-            <span id="calories-badge" class="status-badge">範圍內</span>
-          </div>
-          <div class="flex items-baseline gap-1.5 mb-1">
-            <span id="calories-used" class="text-2xl font-bold">0</span>
-            <span class="text-sm text-slate-400">/ <span id="calories-goal">2000</span> kcal</span>
-          </div>
-          <p id="calories-gap" class="text-xs text-slate-500 dark:text-slate-400 mb-3">尚可攝取 2000 kcal</p>
-          <div class="progress-track">
-            <div id="calories-bar" class="progress-fill bg-sky-500" style="width: 0%"></div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- 區塊 2：AI 一句話記帳＋營養解析 + 剩餘預算高 CP 值推薦 -->
-    <section class="grid grid-cols-1 lg:grid-cols-12 gap-5">
-      <!-- 左側：AI 自然語言輸入 & 手動自訂 -->
-      <div class="lg:col-span-6 space-y-4">
-        <div class="card space-y-3">
-          <div class="flex items-center justify-between gap-2">
-            <h2 class="text-base font-bold">一句話同步記帳＋算營養</h2>
-            <span id="ai-mode-badge" class="text-[11px] px-2 py-0.5 rounded-full bg-indigo-50 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800">
-              Gemini AI 連線就緒
-            </span>
-          </div>
-          <p class="text-xs text-slate-500 dark:text-slate-400">
-            支援任意台灣外食與自填金額，例如：「滷雞腿便當115元配無糖豆漿」、「麻醬麵加貢丸湯和一顆滷蛋」。若 API 限流將自動降級為離線備援解析。
-          </p>
-          <form id="ai-form" class="flex gap-2">
-            <input id="ai-input" type="text" required placeholder="例：滷雞腿便當115元配無糖豆漿"
-              class="flex-1 px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
-            <button id="ai-submit-btn" type="submit"
-              class="px-4 py-2 text-sm font-medium rounded-lg bg-emerald-500 hover:bg-emerald-600 disabled:opacity-60 disabled:cursor-not-allowed text-white transition shrink-0">
-              AI 解析
-            </button>
-          </form>
-          <div id="ai-feedback" class="text-xs hidden rounded-lg p-2.5"></div>
-        </div>
-
-        <!-- 手動自訂餐點 -->
-        <details class="card group">
-          <summary class="cursor-pointer list-none flex items-center justify-between text-sm font-bold">
-            <span>＋ 手動自訂餐點（清單沒有的外食）</span>
-            <span class="text-xs text-slate-400 group-open:rotate-180 transition-transform">▼</span>
-          </summary>
-          <form id="manual-form" class="mt-4 grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-            <input id="manual-name" type="text" required placeholder="餐點名稱（如：控肉飯）"
-              class="col-span-2 sm:col-span-4 px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
-            <input id="manual-price" type="number" min="0" required placeholder="花費 ($)"
-              class="px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
-            <input id="manual-calories" type="number" min="0" required placeholder="熱量 (kcal)"
-              class="px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
-            <input id="manual-protein" type="number" min="0" step="0.1" required placeholder="蛋白質 (g)"
-              class="px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
-            <button type="submit"
-              class="px-3 py-2 text-sm font-medium rounded-lg bg-slate-800 dark:bg-slate-200 text-white dark:text-slate-900 hover:opacity-90 transition">
-              加入紀錄
-            </button>
-          </form>
-        </details>
-      </div>
-
-      <!-- 右側：剩餘額度智慧推薦 -->
-      <div class="lg:col-span-6 card flex flex-col justify-between">
-        <div>
-          <div class="flex items-center justify-between gap-2 mb-1">
-            <h2 class="text-base font-bold">剩餘預算高 CP 值推薦</h2>
-            <div class="flex items-center gap-1.5">
-              <button id="ai-recommend-btn" type="button"
-                class="text-xs px-2.5 py-1 rounded-md bg-indigo-500 hover:bg-indigo-600 disabled:opacity-60 text-white font-medium transition">
-                ✨ AI 推薦
-              </button>
-              <button id="refresh-recommend-btn" type="button"
-                class="text-xs px-2.5 py-1 rounded-md border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
-                規則重算
-              </button>
-            </div>
-          </div>
-          <p id="recommend-summary" class="text-xs text-slate-500 dark:text-slate-400 mb-3"></p>
-          <div id="recommend-list" class="space-y-2.5"></div>
-        </div>
-        <p id="recommend-engine-note" class="mt-3 pt-2 border-t border-slate-100 dark:border-slate-800 text-[11px] text-slate-400">
-          目前引擎：規則式高 CP 值配對（即時離線運作，可點上方「✨ AI 推薦」請 Gemini 生成客製搭配）
-        </p>
-      </div>
-    </section>
-
-    <!-- 區塊 3：台灣常見外食快速點選（含蛋白質 CP 值排序與每克成本標示） -->
-    <section class="card space-y-4">
-      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-        <div>
-          <h2 class="text-base font-bold">台灣外食快速點選與 CP 值比價</h2>
-          <p class="text-xs text-slate-500 dark:text-slate-400">每項皆自動換算「每克蛋白質成本（$/g）」，每克低於 $2.5 標記為省錢蛋白王</p>
-        </div>
-        <div class="flex flex-col sm:flex-row gap-2">
-          <select id="food-sort" aria-label="排序方式"
-            class="px-3 py-1.5 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 focus:outline-none focus:ring-2 focus:ring-emerald-500">
-            <option value="default">排序：預設分類</option>
-            <option value="cp">🔥 蛋白質 CP 值最高（$/g 最低）</option>
-            <option value="price-asc">💰 價格由低到高</option>
-            <option value="protein-desc">💪 蛋白質含量由高到低</option>
-          </select>
-          <input id="food-search" type="search" placeholder="搜尋餐點或標籤（如：高蛋白、雞胸）..."
-            class="w-full sm:w-60 px-3 py-1.5 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
-        </div>
-      </div>
-
-      <!-- 分類篩選頁籤 -->
-      <div id="category-tabs" class="flex flex-wrap gap-2"></div>
-
-      <!-- 餐點卡片網格 -->
-      <div id="food-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"></div>
-    </section>
-
-    <!-- 區塊 4：今日飲食紀錄清單 -->
-    <section class="card space-y-3">
-      <div class="flex items-center justify-between">
-        <div class="flex items-center gap-2">
-          <h2 class="text-base font-bold">今日飲食消費紀錄</h2>
-          <span id="log-count" class="text-xs px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">0 筆</span>
-        </div>
-        <button id="clear-logs-btn" type="button"
-          class="text-xs text-rose-500 hover:text-rose-600 dark:hover:text-rose-400 font-medium">
-          清空今日紀錄
-        </button>
-      </div>
-      <div id="log-list" class="divide-y divide-slate-100 dark:divide-slate-800"></div>
-    </section>
-    <!-- 區塊 5：每週／每月消費與營養視覺化分析 -->
-    <section id="analytics-section" class="card space-y-5">
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div>
-          <h2 class="text-base font-bold">消費與營養趨勢報表</h2>
-          <p id="analytics-subtitle" class="text-xs text-slate-500 dark:text-slate-400">
-            追蹤每週與每月的餐費控管、蛋白質達標率與外食消費結構
-          </p>
-        </div>
-
-        <!-- 7天 / 30天 切換鈕 -->
-        <div class="inline-flex p-1 rounded-lg bg-slate-100 dark:bg-slate-800 self-start sm:self-auto">
-          <button data-range="7" type="button"
-            class="range-btn px-3 py-1 text-xs font-medium rounded-md bg-white dark:bg-slate-900 text-emerald-600 dark:text-emerald-400 shadow-xs transition">
-            近 7 天
-          </button>
-          <button data-range="30" type="button"
-            class="range-btn px-3 py-1 text-xs font-medium rounded-md text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 transition">
-            近 30 天
-          </button>
-        </div>
-      </div>
-
-      <!-- 區間 KPI 摘要卡 -->
-      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
-        <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200/80 dark:border-slate-800">
-          <p class="text-[11px] text-slate-500 dark:text-slate-400">區間累積餐費</p>
-          <p id="kpi-total-spend" class="text-xl font-bold mt-1">$0</p>
-          <p id="kpi-active-days" class="text-[11px] text-slate-400 mt-0.5">共 0 天有紀錄</p>
-        </div>
-        <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200/80 dark:border-slate-800">
-          <p class="text-[11px] text-slate-500 dark:text-slate-400">有紀錄日均餐費</p>
-          <p id="kpi-avg-spend" class="text-xl font-bold mt-1">$0</p>
-          <p id="kpi-budget-rate" class="text-[11px] text-slate-400 mt-0.5">預算內比例 0%</p>
-        </div>
-        <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200/80 dark:border-slate-800">
-          <p class="text-[11px] text-slate-500 dark:text-slate-400">蛋白質達標率</p>
-          <p id="kpi-protein-rate" class="text-xl font-bold mt-1 text-emerald-600 dark:text-emerald-400">0%</p>
-          <p id="kpi-avg-protein" class="text-[11px] text-slate-400 mt-0.5">日均 0g 蛋白質</p>
-        </div>
-        <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200/80 dark:border-slate-800">
-          <p class="text-[11px] text-slate-500 dark:text-slate-400">區間平均蛋白成本</p>
-          <p id="kpi-avg-cp" class="text-xl font-bold mt-1 text-amber-600 dark:text-amber-400">—</p>
-          <p id="kpi-avg-calories" class="text-[11px] text-slate-400 mt-0.5">日均 0 kcal</p>
-        </div>
-      </div>
-
-      <!-- 雙圖表網格 -->
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
-        <!-- 左：每日餐費 vs 蛋白質趨勢（雙軸圖） -->
-        <div class="lg:col-span-8 p-3.5 rounded-xl border border-slate-200/80 dark:border-slate-800 bg-slate-50/40 dark:bg-slate-950/40">
-          <div class="flex items-center justify-between gap-2 mb-3">
-            <h3 class="text-sm font-bold">每日餐費支出 vs. 蛋白質攝取趨勢</h3>
-            <span class="text-[11px] text-slate-400">紅柱表超支 · 紫線表蛋白質</span>
-          </div>
-          <div class="relative h-64 sm:h-72">
-            <canvas id="trend-chart"></canvas>
-          </div>
-        </div>
-
-        <!-- 右：外食支出分類佔比（環圈圖） -->
-        <div class="lg:col-span-4 p-3.5 rounded-xl border border-slate-200/80 dark:border-slate-800 bg-slate-50/40 dark:bg-slate-950/40 flex flex-col">
-          <div class="flex items-center justify-between gap-2 mb-3">
-            <h3 class="text-sm font-bold">外食支出分類佔比</h3>
-            <span class="text-[11px] text-slate-400">新台幣 ($)</span>
-          </div>
-          <div class="relative h-64 sm:h-72 flex-1 flex items-center justify-center">
-            <canvas id="category-chart"></canvas>
-            <p id="category-empty-msg" class="hidden text-xs text-slate-400 text-center">
-              此區間尚無消費紀錄
+      <!-- 上半部：品牌標題 + 分頁導覽 -->
+      <div class="space-y-6">
+        <!-- 品牌識別 -->
+        <div class="flex items-start gap-3 px-1">
+          <img src="assets/logo.png" alt="BiteBudget Logo" class="w-11 h-11 object-contain shrink-0" />
+          <div class="min-w-0">
+            <h1 class="text-lg font-bold leading-tight tracking-tight">BiteBudget</h1>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-snug mt-0.5">
+              外食族 AI 飲食記帳 × 省錢補蛋白雷達
             </p>
           </div>
         </div>
+
+        <!-- 主分頁選單 -->
+        <nav class="space-y-1.5" aria-label="主導覽選單">
+          <button data-page="radar" type="button"
+            class="nav-page-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200/70 dark:border-emerald-800/70">
+            <span class="text-base leading-none">🎯</span>
+            <span>今日雷達</span>
+          </button>
+
+          <button data-page="records" type="button"
+            class="nav-page-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/80 border border-transparent">
+            <span class="text-base leading-none">📊</span>
+            <span>紀錄與報表</span>
+          </button>
+        </nav>
       </div>
-    </section>
-  </main>
+
+      <!-- 底部固定區：日期 → 目標/深淺色 → 雲端狀態 → 使用者資訊 -->
+      <div class="pt-4 border-t border-slate-200 dark:border-slate-800 space-y-2.5">
+        <!-- 1. 日期 -->
+        <div class="flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-slate-100/80 dark:bg-slate-800/70 text-xs text-slate-600 dark:text-slate-300">
+          <span class="text-slate-400 dark:text-slate-500">今日日期</span>
+          <span id="current-date" class="font-semibold tabular-nums"></span>
+        </div>
+
+        <!-- 2. 目標 + 切換深淺模式 -->
+        <div class="flex items-center gap-2">
+          <button id="open-settings-btn" type="button"
+            class="flex-1 px-3 py-2 text-xs font-medium rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition text-center">
+            目標設定
+          </button>
+
+          <button id="theme-toggle" type="button" aria-label="切換淺色或深色模式"
+            class="px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition flex items-center justify-center shrink-0">
+            <svg id="icon-sun" class="w-4 h-4 hidden text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <circle cx="12" cy="12" r="4"></circle>
+              <path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32 1.41-1.41"></path>
+            </svg>
+            <svg id="icon-moon" class="w-4 h-4 text-slate-600 dark:text-slate-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+            </svg>
+          </button>
+        </div>
+
+        <!-- 3. 雲端同步狀態 -->
+        <div id="sync-status"
+          class="w-full inline-flex items-center justify-center text-xs font-medium px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400">
+          本機暫存
+        </div>
+
+        <!-- 4. 使用者頭像、名稱與登出（未登入時顯示 Google 登入按鈕） -->
+        <button id="auth-login-btn" type="button"
+          class="w-full py-2 text-xs font-semibold rounded-lg bg-slate-900 dark:bg-white text-white dark:text-slate-900 hover:opacity-90 transition">
+          Google 登入
+        </button>
+
+        <div id="auth-user-area"
+          class="hidden items-center justify-between gap-2 p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/70">
+          <div class="flex items-center gap-2 min-w-0">
+            <img id="user-avatar" src="" alt="使用者頭像" referrerpolicy="no-referrer"
+              class="w-7 h-7 rounded-full object-cover bg-emerald-500 shrink-0" />
+            <span id="user-name" class="text-xs font-semibold truncate"></span>
+          </div>
+          <button id="auth-logout-btn" type="button"
+            class="text-xs text-rose-500 hover:text-rose-600 dark:hover:text-rose-400 font-medium px-1.5 py-0.5 shrink-0">
+            登出
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- 右側主內容區 -->
+    <main class="flex-1 min-w-0 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6">
+
+      <!-- 分頁 1：🎯 今日雷達 -->
+      <div id="page-radar" class="space-y-6">
+        <!-- 區塊 1：雙軌預算與營養儀表板 -->
+        <section aria-label="今日預算與營養進度">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+            <div class="flex flex-wrap items-center gap-2">
+              <h2 class="text-base font-bold">今日雷達總覽</h2>
+              <span id="radar-cp-badge" class="text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-amber-50 dark:bg-amber-950/70 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800">
+                今日蛋白成本：尚無紀錄
+              </span>
+            </div>
+            <p id="radar-status-text" class="text-xs sm:text-sm text-slate-600 dark:text-slate-300"></p>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <!-- 餐費預算卡片 -->
+            <div class="card">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-sm font-medium text-slate-500 dark:text-slate-400">今日餐費預算</span>
+                <span id="budget-badge" class="status-badge">控管良好</span>
+              </div>
+              <div class="flex items-baseline gap-1.5 mb-1">
+                <span id="budget-used" class="text-2xl font-bold">$0</span>
+                <span class="text-sm text-slate-400">/ $<span id="budget-goal">300</span></span>
+              </div>
+              <p id="budget-remaining" class="text-xs text-slate-500 dark:text-slate-400 mb-3">今日剩餘 $300</p>
+              <div class="progress-track">
+                <div id="budget-bar" class="progress-fill bg-emerald-500" style="width: 0%"></div>
+              </div>
+            </div>
+
+            <!-- 蛋白質進度卡片 -->
+            <div class="card">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-sm font-medium text-slate-500 dark:text-slate-400">蛋白質攝取</span>
+                <span id="protein-badge" class="status-badge">待補充</span>
+              </div>
+              <div class="flex items-baseline gap-1.5 mb-1">
+                <span id="protein-used" class="text-2xl font-bold">0g</span>
+                <span class="text-sm text-slate-400">/ <span id="protein-goal">100</span>g</span>
+              </div>
+              <p id="protein-gap" class="text-xs text-slate-500 dark:text-slate-400 mb-3">距離目標尚缺 100g</p>
+              <div class="progress-track">
+                <div id="protein-bar" class="progress-fill bg-amber-500" style="width: 0%"></div>
+              </div>
+            </div>
+
+            <!-- 熱量進度卡片 -->
+            <div class="card">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-sm font-medium text-slate-500 dark:text-slate-400">熱量攝取</span>
+                <span id="calories-badge" class="status-badge">範圍內</span>
+              </div>
+              <div class="flex items-baseline gap-1.5 mb-1">
+                <span id="calories-used" class="text-2xl font-bold">0</span>
+                <span class="text-sm text-slate-400">/ <span id="calories-goal">2000</span> kcal</span>
+              </div>
+              <p id="calories-gap" class="text-xs text-slate-500 dark:text-slate-400 mb-3">尚可攝取 2000 kcal</p>
+              <div class="progress-track">
+                <div id="calories-bar" class="progress-fill bg-sky-500" style="width: 0%"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 區塊 2：AI 一句話記帳＋營養解析 + 剩餘預算高 CP 值推薦 -->
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+          <!-- 左側：AI 自然語言輸入 & 手動自訂 -->
+          <div class="lg:col-span-6 space-y-4">
+            <div class="card space-y-3">
+              <div class="flex items-center justify-between gap-2">
+                <h2 class="text-base font-bold">一句話同步記帳＋算營養</h2>
+                <span id="ai-mode-badge" class="text-[11px] px-2 py-0.5 rounded-full bg-indigo-50 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800">
+                  Gemini AI 連線就緒
+                </span>
+              </div>
+              <p class="text-xs text-slate-500 dark:text-slate-400">
+                支援任意台灣外食與自填金額，例如：「滷雞腿便當115元配無糖豆漿」、「麻醬麵加貢丸湯和一顆滷蛋」。若 API 限流將自動降級為離線備援解析。
+              </p>
+              <form id="ai-form" class="flex gap-2">
+                <input id="ai-input" type="text" required placeholder="例：滷雞腿便當115元配無糖豆漿"
+                  class="flex-1 px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+                <button id="ai-submit-btn" type="submit"
+                  class="px-4 py-2 text-sm font-medium rounded-lg bg-emerald-500 hover:bg-emerald-600 disabled:opacity-60 disabled:cursor-not-allowed text-white transition shrink-0">
+                  AI 解析
+                </button>
+              </form>
+              <div id="ai-feedback" class="text-xs hidden rounded-lg p-2.5"></div>
+            </div>
+
+            <!-- 手動自訂餐點 -->
+            <details class="card group">
+              <summary class="cursor-pointer list-none flex items-center justify-between text-sm font-bold">
+                <span>＋ 手動自訂餐點（清單沒有的外食）</span>
+                <span class="text-xs text-slate-400 group-open:rotate-180 transition-transform">▼</span>
+              </summary>
+              <form id="manual-form" class="mt-4 grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                <input id="manual-name" type="text" required placeholder="餐點名稱（如：控肉飯）"
+                  class="col-span-2 sm:col-span-4 px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+                <input id="manual-price" type="number" min="0" required placeholder="花費 ($)"
+                  class="px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+                <input id="manual-calories" type="number" min="0" required placeholder="熱量 (kcal)"
+                  class="px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+                <input id="manual-protein" type="number" min="0" step="0.1" required placeholder="蛋白質 (g)"
+                  class="px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+                <button type="submit"
+                  class="px-3 py-2 text-sm font-medium rounded-lg bg-slate-800 dark:bg-slate-200 text-white dark:text-slate-900 hover:opacity-90 transition">
+                  加入紀錄
+                </button>
+              </form>
+            </details>
+          </div>
+
+          <!-- 右側：剩餘額度智慧推薦 -->
+          <div class="lg:col-span-6 card flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-1">
+                <h2 class="text-base font-bold">剩餘預算高 CP 值推薦</h2>
+                <div class="flex items-center gap-1.5">
+                  <button id="ai-recommend-btn" type="button"
+                    class="text-xs px-2.5 py-1 rounded-md bg-indigo-500 hover:bg-indigo-600 disabled:opacity-60 text-white font-medium transition">
+                    ✨ AI 推薦
+                  </button>
+                  <button id="refresh-recommend-btn" type="button"
+                    class="text-xs px-2.5 py-1 rounded-md border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+                    規則重算
+                  </button>
+                </div>
+              </div>
+              <p id="recommend-summary" class="text-xs text-slate-500 dark:text-slate-400 mb-3"></p>
+              <div id="recommend-list" class="space-y-2.5"></div>
+            </div>
+            <p id="recommend-engine-note" class="mt-3 pt-2 border-t border-slate-100 dark:border-slate-800 text-[11px] text-slate-400">
+              目前引擎：規則式高 CP 值配對（即時離線運作，可點上方「✨ AI 推薦」請 Gemini 生成客製搭配）
+            </p>
+          </div>
+        </section>
+
+        <!-- 區塊 3：台灣常見外食快速點選（含蛋白質 CP 值排序與每克成本標示） -->
+        <section class="card space-y-4">
+          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+            <div>
+              <h2 class="text-base font-bold">台灣外食快速點選與 CP 值比價</h2>
+              <p class="text-xs text-slate-500 dark:text-slate-400">每項皆自動換算「每克蛋白質成本（$/g）」，每克低於 $2.5 標記為省錢蛋白王</p>
+            </div>
+            <div class="flex flex-col sm:flex-row gap-2">
+              <select id="food-sort" aria-label="排序方式"
+                class="px-3 py-1.5 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                <option value="default">排序：預設分類</option>
+                <option value="cp">🔥 蛋白質 CP 值最高（$/g 最低）</option>
+                <option value="price-asc">💰 價格由低到高</option>
+                <option value="protein-desc">💪 蛋白質含量由高到低</option>
+              </select>
+              <input id="food-search" type="search" placeholder="搜尋餐點或標籤（如：高蛋白、雞胸）..."
+                class="w-full sm:w-60 px-3 py-1.5 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            </div>
+          </div>
+
+          <!-- 分類篩選頁籤 -->
+          <div id="category-tabs" class="flex flex-wrap gap-2"></div>
+
+          <!-- 餐點卡片網格 -->
+          <div id="food-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"></div>
+        </section>
+      </div>
+
+      <!-- 分頁 2：📊 紀錄與報表（預設隱藏） -->
+      <div id="page-records" class="hidden space-y-6">
+        <!-- 區塊 4：今日飲食紀錄清單 -->
+        <section class="card space-y-3">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <h2 class="text-base font-bold">今日飲食消費紀錄</h2>
+              <span id="log-count" class="text-xs px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">0 筆</span>
+            </div>
+            <button id="clear-logs-btn" type="button"
+              class="text-xs text-rose-500 hover:text-rose-600 dark:hover:text-rose-400 font-medium">
+              清空今日紀錄
+            </button>
+          </div>
+          <div id="log-list" class="divide-y divide-slate-100 dark:divide-slate-800"></div>
+        </section>
+
+        <!-- 區塊 5：每週／每月消費與營養視覺化分析 -->
+        <section id="analytics-section" class="card space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h2 class="text-base font-bold">消費與營養趨勢報表</h2>
+              <p id="analytics-subtitle" class="text-xs text-slate-500 dark:text-slate-400">
+                追蹤每週與每月的餐費控管、蛋白質達標率與外食消費結構
+              </p>
+            </div>
+
+            <!-- 7天 / 30天 切換鈕 -->
+            <div class="inline-flex p-1 rounded-lg bg-slate-100 dark:bg-slate-800 self-start sm:self-auto">
+              <button data-range="7" type="button"
+                class="range-btn px-3 py-1 text-xs font-medium rounded-md bg-white dark:bg-slate-900 text-emerald-600 dark:text-emerald-400 shadow-xs transition">
+                近 7 天
+              </button>
+              <button data-range="30" type="button"
+                class="range-btn px-3 py-1 text-xs font-medium rounded-md text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 transition">
+                近 30 天
+              </button>
+            </div>
+          </div>
+
+          <!-- 區間 KPI 摘要卡 -->
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+            <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200/80 dark:border-slate-800">
+              <p class="text-[11px] text-slate-500 dark:text-slate-400">區間累積餐費</p>
+              <p id="kpi-total-spend" class="text-xl font-bold mt-1">$0</p>
+              <p id="kpi-active-days" class="text-[11px] text-slate-400 mt-0.5">共 0 天有紀錄</p>
+            </div>
+            <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200/80 dark:border-slate-800">
+              <p class="text-[11px] text-slate-500 dark:text-slate-400">有紀錄日均餐費</p>
+              <p id="kpi-avg-spend" class="text-xl font-bold mt-1">$0</p>
+              <p id="kpi-budget-rate" class="text-[11px] text-slate-400 mt-0.5">預算內比例 0%</p>
+            </div>
+            <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200/80 dark:border-slate-800">
+              <p class="text-[11px] text-slate-500 dark:text-slate-400">蛋白質達標率</p>
+              <p id="kpi-protein-rate" class="text-xl font-bold mt-1 text-emerald-600 dark:text-emerald-400">0%</p>
+              <p id="kpi-avg-protein" class="text-[11px] text-slate-400 mt-0.5">日均 0g 蛋白質</p>
+            </div>
+            <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200/80 dark:border-slate-800">
+              <p class="text-[11px] text-slate-500 dark:text-slate-400">區間平均蛋白成本</p>
+              <p id="kpi-avg-cp" class="text-xl font-bold mt-1 text-amber-600 dark:text-amber-400">—</p>
+              <p id="kpi-avg-calories" class="text-[11px] text-slate-400 mt-0.5">日均 0 kcal</p>
+            </div>
+          </div>
+
+          <!-- 雙圖表網格 -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+            <!-- 左：每日餐費 vs 蛋白質趨勢（雙軸圖） -->
+            <div class="lg:col-span-8 p-3.5 rounded-xl border border-slate-200/80 dark:border-slate-800 bg-slate-50/40 dark:bg-slate-950/40">
+              <div class="flex items-center justify-between gap-2 mb-3">
+                <h3 class="text-sm font-bold">每日餐費支出 vs. 蛋白質攝取趨勢</h3>
+                <span class="text-[11px] text-slate-400">紅柱表超支 · 紫線表蛋白質</span>
+              </div>
+              <div class="relative h-64 sm:h-72">
+                <canvas id="trend-chart"></canvas>
+              </div>
+            </div>
+
+            <!-- 右：外食支出分類佔比（環圈圖） -->
+            <div class="lg:col-span-4 p-3.5 rounded-xl border border-slate-200/80 dark:border-slate-800 bg-slate-50/40 dark:bg-slate-950/40 flex flex-col">
+              <div class="flex items-center justify-between gap-2 mb-3">
+                <h3 class="text-sm font-bold">外食支出分類佔比</h3>
+                <span class="text-[11px] text-slate-400">新台幣 ($)</span>
+              </div>
+              <div class="relative h-64 sm:h-72 flex-1 flex items-center justify-center">
+                <canvas id="category-chart"></canvas>
+                <p id="category-empty-msg" class="hidden text-xs text-slate-400 text-center">
+                  此區間尚無消費紀錄
+                </p>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
 
   <!-- 目標設定 Modal -->
   <div id="settings-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 backdrop-blur-xs p-4">

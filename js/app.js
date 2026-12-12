@@ -32,6 +32,7 @@ let searchQuery = '';
 let sortMode = 'default';
 let currentRecommendations = [];
 let analyticsRange = 7;
+let activePage = 'radar';
 
 function getTodayKey() {
   const now = new Date();
@@ -89,7 +90,7 @@ function setSyncStatus(mode, text) {
     synced: 'bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300',
     error: 'bg-rose-100 dark:bg-rose-950 text-rose-600 dark:text-rose-300',
   };
-  el.className = `hidden sm:inline-flex items-center text-[11px] font-medium px-2 py-1 rounded-full ${styles[mode] || styles.local}`;
+  el.className = `w-full inline-flex items-center justify-center text-xs font-medium px-2.5 py-1.5 rounded-lg ${styles[mode] || styles.local}`;
   el.textContent = text;
 }
 
@@ -245,14 +246,32 @@ async function handleLogoutClick() {
   }
 }
 
-// ---------- 淺色／深色模式切換 ----------
-function syncThemeIcons() {
-  const isDark = document.documentElement.classList.contains('dark');
-  document.getElementById('icon-sun').classList.toggle('hidden', !isDark);
-  document.getElementById('icon-moon').classList.toggle('hidden', isDark);
+// ---------- 分頁切換與圖表更新 ----------
+function switchPage(pageName) {
+  activePage = pageName;
+  const radarEl = document.getElementById('page-radar');
+  const recordsEl = document.getElementById('page-records');
+
+  radarEl?.classList.toggle('hidden', pageName !== 'radar');
+  recordsEl?.classList.toggle('hidden', pageName !== 'records');
+
+  document.querySelectorAll('.nav-page-btn').forEach((btn) => {
+    const isActive = btn.dataset.page === pageName;
+    btn.className = isActive
+      ? 'nav-page-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200/70 dark:border-emerald-800/70'
+      : 'nav-page-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/80 border border-transparent';
+  });
+
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+
+  // 切到「紀錄與報表」時，等畫面顯示後立即重繪 Chart.js 確保寬高正確
+  if (pageName === 'records') {
+    requestAnimationFrame(() => updateCharts());
+  }
 }
 
 function updateCharts() {
+  if (activePage !== 'records') return;
   const isDark = document.documentElement.classList.contains('dark');
   renderAnalytics({
     logsByDate,
@@ -261,6 +280,13 @@ function updateCharts() {
     rangeDays: analyticsRange,
     isDark,
   });
+}
+
+// ---------- 淺色／深色模式切換 ----------
+function syncThemeIcons() {
+  const isDark = document.documentElement.classList.contains('dark');
+  document.getElementById('icon-sun').classList.toggle('hidden', !isDark);
+  document.getElementById('icon-moon').classList.toggle('hidden', isDark);
 }
 
 function toggleTheme() {
@@ -953,6 +979,12 @@ function bindEvents() {
           : 'range-btn px-3 py-1 text-xs font-medium rounded-md text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 transition';
       });
       updateCharts();
+    });
+  });
+
+  document.querySelectorAll('.nav-page-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      switchPage(btn.dataset.page);
     });
   });
 }
