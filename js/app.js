@@ -367,6 +367,9 @@ function syncThemeIcons(forceRepaint = false) {
 function toggleTheme() {
   const isDark = document.documentElement.classList.toggle('dark');
   localStorage.setItem(STORAGE_KEYS.THEME, isDark ? 'dark' : 'light');
+  if (window.innerWidth < 768) {
+    closeMobileMenu();
+  }
   syncThemeIcons(true);
   updateCharts();
 }
