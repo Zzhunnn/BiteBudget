@@ -36,6 +36,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="css/style.css" />
+  <!-- Chart.js 視覺化圖表套件 -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
 </head>
 
 <body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 transition-colors duration-200 min-h-screen">
@@ -275,6 +277,81 @@
         </button>
       </div>
       <div id="log-list" class="divide-y divide-slate-100 dark:divide-slate-800"></div>
+    </section>
+    <!-- 區塊 5：每週／每月消費與營養視覺化分析 -->
+    <section id="analytics-section" class="card space-y-5">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h2 class="text-base font-bold">消費與營養趨勢報表</h2>
+          <p id="analytics-subtitle" class="text-xs text-slate-500 dark:text-slate-400">
+            追蹤每週與每月的餐費控管、蛋白質達標率與外食消費結構
+          </p>
+        </div>
+
+        <!-- 7天 / 30天 切換鈕 -->
+        <div class="inline-flex p-1 rounded-lg bg-slate-100 dark:bg-slate-800 self-start sm:self-auto">
+          <button data-range="7" type="button"
+            class="range-btn px-3 py-1 text-xs font-medium rounded-md bg-white dark:bg-slate-900 text-emerald-600 dark:text-emerald-400 shadow-xs transition">
+            近 7 天
+          </button>
+          <button data-range="30" type="button"
+            class="range-btn px-3 py-1 text-xs font-medium rounded-md text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 transition">
+            近 30 天
+          </button>
+        </div>
+      </div>
+
+      <!-- 區間 KPI 摘要卡 -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200/80 dark:border-slate-800">
+          <p class="text-[11px] text-slate-500 dark:text-slate-400">區間累積餐費</p>
+          <p id="kpi-total-spend" class="text-xl font-bold mt-1">$0</p>
+          <p id="kpi-active-days" class="text-[11px] text-slate-400 mt-0.5">共 0 天有紀錄</p>
+        </div>
+        <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200/80 dark:border-slate-800">
+          <p class="text-[11px] text-slate-500 dark:text-slate-400">有紀錄日均餐費</p>
+          <p id="kpi-avg-spend" class="text-xl font-bold mt-1">$0</p>
+          <p id="kpi-budget-rate" class="text-[11px] text-slate-400 mt-0.5">預算內比例 0%</p>
+        </div>
+        <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200/80 dark:border-slate-800">
+          <p class="text-[11px] text-slate-500 dark:text-slate-400">蛋白質達標率</p>
+          <p id="kpi-protein-rate" class="text-xl font-bold mt-1 text-emerald-600 dark:text-emerald-400">0%</p>
+          <p id="kpi-avg-protein" class="text-[11px] text-slate-400 mt-0.5">日均 0g 蛋白質</p>
+        </div>
+        <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200/80 dark:border-slate-800">
+          <p class="text-[11px] text-slate-500 dark:text-slate-400">區間平均蛋白成本</p>
+          <p id="kpi-avg-cp" class="text-xl font-bold mt-1 text-amber-600 dark:text-amber-400">—</p>
+          <p id="kpi-avg-calories" class="text-[11px] text-slate-400 mt-0.5">日均 0 kcal</p>
+        </div>
+      </div>
+
+      <!-- 雙圖表網格 -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <!-- 左：每日餐費 vs 蛋白質趨勢（雙軸圖） -->
+        <div class="lg:col-span-8 p-3.5 rounded-xl border border-slate-200/80 dark:border-slate-800 bg-slate-50/40 dark:bg-slate-950/40">
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <h3 class="text-sm font-bold">每日餐費支出 vs. 蛋白質攝取趨勢</h3>
+            <span class="text-[11px] text-slate-400">紅柱表超支 · 紫線表蛋白質</span>
+          </div>
+          <div class="relative h-64 sm:h-72">
+            <canvas id="trend-chart"></canvas>
+          </div>
+        </div>
+
+        <!-- 右：外食支出分類佔比（環圈圖） -->
+        <div class="lg:col-span-4 p-3.5 rounded-xl border border-slate-200/80 dark:border-slate-800 bg-slate-50/40 dark:bg-slate-950/40 flex flex-col">
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <h3 class="text-sm font-bold">外食支出分類佔比</h3>
+            <span class="text-[11px] text-slate-400">新台幣 ($)</span>
+          </div>
+          <div class="relative h-64 sm:h-72 flex-1 flex items-center justify-center">
+            <canvas id="category-chart"></canvas>
+            <p id="category-empty-msg" class="hidden text-xs text-slate-400 text-center">
+              此區間尚無消費紀錄
+            </p>
+          </div>
+        </div>
+      </div>
     </section>
   </main>
 

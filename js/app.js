@@ -1,4 +1,5 @@
 import { getRuleRecommendations } from './recommender.js';
+import { renderAnalytics } from './charts.js';
 import {
   isFirebaseConfigured,
   initAuthListener,
@@ -30,6 +31,7 @@ let activeCategory = '全部';
 let searchQuery = '';
 let sortMode = 'default';
 let currentRecommendations = [];
+let analyticsRange = 7;
 
 function getTodayKey() {
   const now = new Date();
@@ -250,10 +252,22 @@ function syncThemeIcons() {
   document.getElementById('icon-moon').classList.toggle('hidden', isDark);
 }
 
+function updateCharts() {
+  const isDark = document.documentElement.classList.contains('dark');
+  renderAnalytics({
+    logsByDate,
+    goals,
+    foodDatabase,
+    rangeDays: analyticsRange,
+    isDark,
+  });
+}
+
 function toggleTheme() {
   const isDark = document.documentElement.classList.toggle('dark');
   localStorage.setItem(STORAGE_KEYS.THEME, isDark ? 'dark' : 'light');
   syncThemeIcons();
+  updateCharts();
 }
 
 // ---------- Toast 提示 ----------
@@ -843,6 +857,7 @@ function renderAll() {
   renderDashboard();
   renderRuleRecommendations();
   renderTodayLogs();
+  updateCharts();
 }
 
 function bindEvents() {
@@ -927,6 +942,19 @@ function bindEvents() {
   });
 
   document.getElementById('clear-logs-btn').addEventListener('click', clearTodayLogs);
+
+  document.querySelectorAll('.range-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      analyticsRange = Number(btn.dataset.range) || 7;
+      document.querySelectorAll('.range-btn').forEach((b) => {
+        const active = Number(b.dataset.range) === analyticsRange;
+        b.className = active
+          ? 'range-btn px-3 py-1 text-xs font-medium rounded-md bg-white dark:bg-slate-900 text-emerald-600 dark:text-emerald-400 shadow-xs transition'
+          : 'range-btn px-3 py-1 text-xs font-medium rounded-md text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 transition';
+      });
+      updateCharts();
+    });
+  });
 }
 
 async function init() {
