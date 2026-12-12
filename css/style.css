@@ -140,3 +140,16 @@ html.dark {
   background-color: #000000;
   color-scheme: dark;
 }
+
+/* 同步 iOS Safari 上下安全區、捲軸與回彈背景色 */
+html,
+body {
+  background-color: #fafafa;
+  color-scheme: light;
+}
+
+html.dark,
+html.dark body {
+  background-color: #000000;
+  color-scheme: dark;
+}

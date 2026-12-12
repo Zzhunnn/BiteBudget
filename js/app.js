@@ -327,22 +327,47 @@ function updateCharts() {
   });
 }
 
-// ---------- 淺色／深色模式切換 ----------
-function syncThemeIcons() {
+function applySafariChromeTheme(isDark, forceRepaint = false) {
+  const topColor = isDark ? '#1e1f20' : '#ffffff';
+  const pageBg = isDark ? '#000000' : '#fafafa';
+
+  // 1. 同步設定 html / body 實色背景與 color-scheme
+  document.documentElement.style.backgroundColor = pageBg;
+  document.documentElement.style.colorScheme = isDark ? 'dark' : 'light';
+  document.body.style.backgroundColor = pageBg;
+
+  // 2. 移除並重新插入 theme-color（相容舊版 iOS Safari 與主畫面 PWA）
+  document.querySelectorAll('meta[name="theme-color"]').forEach((el) => el.remove());
+  const meta = document.createElement('meta');
+  meta.id = 'theme-color-meta';
+  meta.name = 'theme-color';
+  meta.content = topColor;
+  document.head.appendChild(meta);
+
+  // 3. 切換主題時強制讓手機版頂欄掉出再重建渲染層，觸發 iOS 26 Safari 重新取樣
+  if (forceRepaint) {
+    const header = document.getElementById('mobile-header');
+    if (header && window.innerWidth < 768) {
+      header.style.display = 'none';
+      void header.offsetHeight; // 強制瀏覽器立刻 reflow
+      requestAnimationFrame(() => {
+        header.style.display = '';
+      });
+    }
+  }
+}
+
+function syncThemeIcons(forceRepaint = false) {
   const isDark = document.documentElement.classList.contains('dark');
   document.getElementById('icon-sun').classList.toggle('hidden', !isDark);
   document.getElementById('icon-moon').classList.toggle('hidden', isDark);
-
-  const themeMeta = document.getElementById('theme-color-meta');
-  if (themeMeta) {
-    themeMeta.setAttribute('content', isDark ? '#1e1f20' : '#ffffff');
-  }
+  applySafariChromeTheme(isDark, forceRepaint);
 }
 
 function toggleTheme() {
   const isDark = document.documentElement.classList.toggle('dark');
   localStorage.setItem(STORAGE_KEYS.THEME, isDark ? 'dark' : 'light');
-  syncThemeIcons();
+  syncThemeIcons(true);
   updateCharts();
 }
 
