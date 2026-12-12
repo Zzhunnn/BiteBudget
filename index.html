@@ -64,8 +64,9 @@
   <!-- 整體版面：左側可折疊選單 + 右側主內容區 -->
   <div class="min-h-screen flex flex-col md:flex-row">
     <!-- 左側選單（手機版預設隱藏滑出抽屜；桌機版支援迷你圖示窄條） -->
+    <!-- 左側選單（手機版預設隱藏滑出抽屜；桌機版支援迷你圖示窄條） -->
     <aside id="sidebar"
-      class="fixed inset-y-0 left-0 z-50 w-72 -translate-x-full transition-all duration-200 md:sticky md:top-0 md:z-30 md:translate-x-0 h-screen shrink-0 bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 flex flex-col justify-between p-4 gap-6 overflow-y-auto">
+      class="fixed inset-y-0 left-0 z-50 w-72 -translate-x-full transition-all duration-200 md:sticky md:top-0 md:z-30 md:translate-x-0 md:h-screen shrink-0 bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 flex flex-col justify-between px-4 pt-4 pb-[calc(1.5rem+env(safe-area-inset-bottom))] md:pb-4 gap-6 overflow-y-auto overscroll-contain">
 
       <!-- 上半部：品牌標題 + 收合鈕 + 分頁導覽 -->
       <div class="space-y-6">
