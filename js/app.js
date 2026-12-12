@@ -1083,6 +1083,15 @@ function bindEvents() {
       switchPage(btn.dataset.page);
     });
   });
+
+  // 若使用者尚未手動指定主題，則即時跟隨作業系統深淺色切換
+  window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (e) => {
+    if (!localStorage.getItem(STORAGE_KEYS.THEME)) {
+      document.documentElement.classList.toggle('dark', e.matches);
+      syncThemeIcons(true);
+      updateCharts();
+    }
+  });
 }
 
 async function init() {
