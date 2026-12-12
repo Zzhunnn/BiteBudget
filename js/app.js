@@ -14,6 +14,7 @@ const STORAGE_KEYS = {
   THEME: 'bitebudget_theme',
   GOALS: 'bitebudget_goals',
   LOGS: 'bitebudget_logs_by_date',
+  SIDEBAR: 'bitebudget_sidebar_collapsed',
 };
 
 const DEFAULT_GOALS = {
@@ -80,6 +81,43 @@ function formatCostPerProtein(price, protein) {
   return `$${cp.toFixed(1)}/g蛋白`;
 }
 
+// ---------- 側邊欄收合（桌機迷你窄條 + 手機抽屜） ----------
+function setDesktopSidebarCollapsed(collapsed) {
+  const sidebar = document.getElementById('sidebar');
+  if (!sidebar) return;
+  sidebar.classList.toggle('is-collapsed', collapsed);
+  localStorage.setItem(STORAGE_KEYS.SIDEBAR, collapsed ? 'true' : 'false');
+
+  if (activePage === 'records') {
+    setTimeout(() => updateCharts(), 220);
+  }
+}
+
+function toggleDesktopSidebar() {
+  const sidebar = document.getElementById('sidebar');
+  if (!sidebar) return;
+  const nextState = !sidebar.classList.contains('is-collapsed');
+  setDesktopSidebarCollapsed(nextState);
+}
+
+function openMobileMenu() {
+  const sidebar = document.getElementById('sidebar');
+  const backdrop = document.getElementById('sidebar-backdrop');
+  sidebar?.classList.remove('-translate-x-full');
+  sidebar?.classList.add('translate-x-0');
+  backdrop?.classList.remove('hidden');
+  document.body.classList.add('overflow-hidden');
+}
+
+function closeMobileMenu() {
+  const sidebar = document.getElementById('sidebar');
+  const backdrop = document.getElementById('sidebar-backdrop');
+  sidebar?.classList.add('-translate-x-full');
+  sidebar?.classList.remove('translate-x-0');
+  backdrop?.classList.add('hidden');
+  document.body.classList.remove('overflow-hidden');
+}
+
 // ---------- 同步狀態標籤 ----------
 function setSyncStatus(mode, text) {
   const el = document.getElementById('sync-status');
@@ -103,14 +141,18 @@ function updateAuthUI(user) {
 
   if (user) {
     loginBtn.classList.add('hidden');
+    loginBtn.classList.remove('flex');
     userArea.classList.remove('hidden');
     userArea.classList.add('flex');
+    const displayName = user.displayName || user.email || '會員';
     avatarEl.src =
       user.photoURL ||
-      `https://ui-avatars.com/api/?name=${encodeURIComponent(user.displayName || 'U')}&background=10b981&color=fff`;
-    nameEl.textContent = user.displayName || user.email || '會員';
+      `https://ui-avatars.com/api/?name=${encodeURIComponent(displayName)}&background=10b981&color=fff`;
+    nameEl.textContent = displayName;
+    userArea.title = `${displayName}（收合狀態下點擊可展開）`;
   } else {
     loginBtn.classList.remove('hidden');
+    loginBtn.classList.add('flex');
     userArea.classList.add('hidden');
     userArea.classList.remove('flex');
   }
@@ -224,6 +266,7 @@ async function handleLoginClick() {
   btn.disabled = true;
   try {
     const user = await loginWithGoogle();
+    closeMobileMenu();
     showToast(`歡迎回來，${user.displayName || '會員'}！`);
   } catch (err) {
     console.error('Google 登入失敗：', err);
@@ -240,6 +283,7 @@ async function handleLoginClick() {
 async function handleLogoutClick() {
   try {
     await logoutUser();
+    closeMobileMenu();
     showToast('已登出，切換回本機暫存模式', 'warn');
   } catch (err) {
     console.error('登出失敗：', err);
@@ -262,6 +306,7 @@ function switchPage(pageName) {
       : 'nav-page-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/80 border border-transparent';
   });
 
+  closeMobileMenu();
   window.scrollTo({ top: 0, behavior: 'smooth' });
 
   // 切到「紀錄與報表」時，等畫面顯示後立即重繪 Chart.js 確保寬高正確
@@ -851,6 +896,7 @@ async function handleAIParse(e) {
 
 // ---------- 目標設定 Modal ----------
 function openSettingsModal() {
+  closeMobileMenu();
   document.getElementById('input-budget-goal').value = goals.budget;
   document.getElementById('input-protein-goal').value = goals.protein;
   document.getElementById('input-calories-goal').value = goals.calories;
@@ -887,6 +933,28 @@ function renderAll() {
 }
 
 function bindEvents() {
+  // 側邊欄收合與手機抽屜控制
+  document.getElementById('sidebar-toggle-btn')?.addEventListener('click', toggleDesktopSidebar);
+  document.getElementById('mobile-menu-open-btn')?.addEventListener('click', openMobileMenu);
+  document.getElementById('mobile-menu-close-btn')?.addEventListener('click', closeMobileMenu);
+  document.getElementById('sidebar-backdrop')?.addEventListener('click', closeMobileMenu);
+
+  // 桌機版收合狀態下點擊使用者頭貼自動展開選單（方便查看名稱與登出）
+  document.getElementById('auth-user-area')?.addEventListener('click', (e) => {
+    if (e.target.closest('#auth-logout-btn')) return;
+    const sidebar = document.getElementById('sidebar');
+    if (window.innerWidth >= 768 && sidebar?.classList.contains('is-collapsed')) {
+      setDesktopSidebarCollapsed(false);
+    }
+  });
+
+  // 視窗拉寬回桌機尺寸時自動清除手機抽屜遮罩
+  window.addEventListener('resize', () => {
+    if (window.innerWidth >= 768) {
+      closeMobileMenu();
+    }
+  });
+
   document.getElementById('theme-toggle').addEventListener('click', toggleTheme);
   document.getElementById('auth-login-btn').addEventListener('click', handleLoginClick);
   document.getElementById('auth-logout-btn').addEventListener('click', handleLogoutClick);
@@ -992,6 +1060,12 @@ function bindEvents() {
 async function init() {
   syncThemeIcons();
   document.getElementById('current-date').textContent = getTodayKey();
+
+  // 還原桌機版側邊欄上次的收合狀態
+  if (localStorage.getItem(STORAGE_KEYS.SIDEBAR) === 'true') {
+    document.getElementById('sidebar')?.classList.add('is-collapsed');
+  }
+
   bindEvents();
 
   try {

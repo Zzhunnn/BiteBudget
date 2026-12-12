@@ -44,57 +44,92 @@
 
 <body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 transition-colors duration-200 min-h-screen">
 
-  <!-- 整體版面：左側固定選單 + 右側主內容區 -->
-  <div class="min-h-screen flex flex-col md:flex-row">
-    <!-- 左側選單（固定展開版） -->
-    <aside id="sidebar"
-      class="w-full md:w-72 shrink-0 bg-white dark:bg-slate-900 border-b md:border-b-0 md:border-r border-slate-200 dark:border-slate-800 md:h-screen md:sticky md:top-0 flex flex-col justify-between p-4 gap-6 z-30">
+  <!-- 手機版頂部固定列：最左側三條線 + App 圖標 + BiteBudget -->
+  <header class="md:hidden sticky top-0 z-30 h-14 px-4 bg-white/90 dark:bg-slate-900/90 backdrop-blur border-b border-slate-200 dark:border-slate-800 flex items-center gap-3">
+    <button id="mobile-menu-open-btn" type="button" aria-label="展開選單"
+      class="p-2 -ml-2 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+      </svg>
+    </button>
+    <div class="flex items-center gap-2.5 min-w-0">
+      <img src="assets/logo.png" alt="BiteBudget Logo" class="w-8 h-8 object-contain shrink-0" />
+      <span class="text-lg font-bold tracking-tight truncate">BiteBudget</span>
+    </div>
+  </header>
 
-      <!-- 上半部：品牌標題 + 分頁導覽 -->
+  <!-- 手機版抽屜遮罩 -->
+  <div id="sidebar-backdrop" class="fixed inset-0 z-40 bg-black/50 backdrop-blur-sm hidden md:hidden"></div>
+
+  <!-- 整體版面：左側可折疊選單 + 右側主內容區 -->
+  <div class="min-h-screen flex flex-col md:flex-row">
+    <!-- 左側選單（手機版預設隱藏滑出抽屜；桌機版支援迷你圖示窄條） -->
+    <aside id="sidebar"
+      class="fixed inset-y-0 left-0 z-50 w-72 -translate-x-full transition-all duration-200 md:sticky md:top-0 md:z-30 md:translate-x-0 h-screen shrink-0 bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 flex flex-col justify-between p-4 gap-6 overflow-y-auto">
+
+      <!-- 上半部：品牌標題 + 收合鈕 + 分頁導覽 -->
       <div class="space-y-6">
-        <!-- 品牌識別 -->
-        <div class="flex items-start gap-3 px-1">
-          <img src="assets/logo.png" alt="BiteBudget Logo" class="w-11 h-11 object-contain shrink-0" />
-          <div class="min-w-0">
-            <h1 class="text-lg font-bold leading-tight tracking-tight">BiteBudget</h1>
-            <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-snug mt-0.5">
-              外食族 AI 飲食記帳 × 省錢補蛋白雷達
-            </p>
+        <!-- 品牌識別與收合控制 -->
+        <div class="sidebar-brand-row flex items-start justify-between gap-2 px-1">
+          <div class="flex items-start gap-2.5 min-w-0">
+            <img src="assets/logo.png" alt="BiteBudget Logo" class="w-10 h-10 object-contain shrink-0" />
+            <div class="hide-when-collapsed min-w-0">
+              <h1 class="text-lg font-bold leading-tight tracking-tight">BiteBudget</h1>
+              <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-snug mt-0.5">
+                外食族 AI 飲食記帳 × 省錢補蛋白雷達
+              </p>
+            </div>
           </div>
+
+          <!-- 桌機版：收合／展開迷你窄條按鈕 -->
+          <button id="sidebar-toggle-btn" type="button" title="收合／展開側邊欄" aria-label="收合或展開側邊欄"
+            class="hidden md:inline-flex items-center justify-center w-8 h-8 rounded-lg text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition shrink-0">
+            <svg id="sidebar-collapse-icon" class="w-4 h-4 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+            </svg>
+          </button>
+
+          <!-- 手機版：關閉抽屜按鈕 -->
+          <button id="mobile-menu-close-btn" type="button" aria-label="關閉選單"
+            class="md:hidden inline-flex items-center justify-center w-8 h-8 rounded-lg text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition shrink-0">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
         </div>
 
         <!-- 主分頁選單 -->
         <nav class="space-y-1.5" aria-label="主導覽選單">
-          <button data-page="radar" type="button"
+          <button data-page="radar" type="button" title="今日雷達"
             class="nav-page-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200/70 dark:border-emerald-800/70">
-            <span class="text-base leading-none">🎯</span>
-            <span>今日雷達</span>
+            <span class="text-base leading-none shrink-0">🎯</span>
+            <span class="hide-when-collapsed truncate">今日雷達</span>
           </button>
 
-          <button data-page="records" type="button"
+          <button data-page="records" type="button" title="紀錄與報表"
             class="nav-page-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/80 border border-transparent">
-            <span class="text-base leading-none">📊</span>
-            <span>紀錄與報表</span>
+            <span class="text-base leading-none shrink-0">📊</span>
+            <span class="hide-when-collapsed truncate">紀錄與報表</span>
           </button>
         </nav>
       </div>
 
       <!-- 底部固定區：日期 → 目標/深淺色 → 雲端狀態 → 使用者資訊 -->
       <div class="pt-4 border-t border-slate-200 dark:border-slate-800 space-y-2.5">
-        <!-- 1. 日期 -->
-        <div class="flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-slate-100/80 dark:bg-slate-800/70 text-xs text-slate-600 dark:text-slate-300">
+        <!-- 1. 日期（收合時隱藏） -->
+        <div class="hide-when-collapsed flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-slate-100/80 dark:bg-slate-800/70 text-xs text-slate-600 dark:text-slate-300">
           <span class="text-slate-400 dark:text-slate-500">今日日期</span>
           <span id="current-date" class="font-semibold tabular-nums"></span>
         </div>
 
-        <!-- 2. 目標 + 切換深淺模式 -->
-        <div class="flex items-center gap-2">
+        <!-- 2. 目標（收合時隱藏）+ 切換深淺模式（收合時保留） -->
+        <div class="sidebar-bottom-controls flex items-center gap-2">
           <button id="open-settings-btn" type="button"
-            class="flex-1 px-3 py-2 text-xs font-medium rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition text-center">
+            class="hide-when-collapsed flex-1 px-3 py-2 text-xs font-medium rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition text-center">
             目標設定
           </button>
 
-          <button id="theme-toggle" type="button" aria-label="切換淺色或深色模式"
+          <button id="theme-toggle" type="button" title="切換淺色或深色模式" aria-label="切換淺色或深色模式"
             class="px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition flex items-center justify-center shrink-0">
             <svg id="icon-sun" class="w-4 h-4 hidden text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <circle cx="12" cy="12" r="4"></circle>
@@ -106,27 +141,32 @@
           </button>
         </div>
 
-        <!-- 3. 雲端同步狀態 -->
-        <div id="sync-status"
-          class="w-full inline-flex items-center justify-center text-xs font-medium px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400">
-          本機暫存
+        <!-- 3. 雲端同步狀態（收合時隱藏） -->
+        <div class="hide-when-collapsed">
+          <div id="sync-status"
+            class="w-full inline-flex items-center justify-center text-xs font-medium px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400">
+            本機暫存
+          </div>
         </div>
 
-        <!-- 4. 使用者頭像、名稱與登出（未登入時顯示 Google 登入按鈕） -->
-        <button id="auth-login-btn" type="button"
-          class="w-full py-2 text-xs font-semibold rounded-lg bg-slate-900 dark:bg-white text-white dark:text-slate-900 hover:opacity-90 transition">
-          Google 登入
+        <!-- 4. 使用者頭像、名稱與登出（未登入時顯示 Google 登入按鈕；收合時僅保留頭貼／登入圖示） -->
+        <button id="auth-login-btn" type="button" title="Google 登入"
+          class="w-full py-2 text-xs font-semibold rounded-lg bg-slate-900 dark:bg-white text-white dark:text-slate-900 hover:opacity-90 transition flex items-center justify-center gap-1.5">
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z" />
+          </svg>
+          <span class="hide-when-collapsed">Google 登入</span>
         </button>
 
-        <div id="auth-user-area"
+        <div id="auth-user-area" title="使用者資訊"
           class="hidden items-center justify-between gap-2 p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/70">
           <div class="flex items-center gap-2 min-w-0">
             <img id="user-avatar" src="" alt="使用者頭像" referrerpolicy="no-referrer"
               class="w-7 h-7 rounded-full object-cover bg-emerald-500 shrink-0" />
-            <span id="user-name" class="text-xs font-semibold truncate"></span>
+            <span id="user-name" class="hide-when-collapsed text-xs font-semibold truncate"></span>
           </div>
           <button id="auth-logout-btn" type="button"
-            class="text-xs text-rose-500 hover:text-rose-600 dark:hover:text-rose-400 font-medium px-1.5 py-0.5 shrink-0">
+            class="hide-when-collapsed text-xs text-rose-500 hover:text-rose-600 dark:hover:text-rose-400 font-medium px-1.5 py-0.5 shrink-0">
             登出
           </button>
         </div>
@@ -399,7 +439,7 @@
   </div>
 
   <!-- 目標設定 Modal -->
-  <div id="settings-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 backdrop-blur-xs p-4">
+  <div id="settings-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 backdrop-blur-sm p-4">
     <div class="w-full max-w-md rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 shadow-xl">
       <div class="flex items-center justify-between mb-4">
         <h3 class="text-base font-bold">每日預算與營養目標</h3>
